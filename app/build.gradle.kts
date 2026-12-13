@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
 }
@@ -24,21 +25,28 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
-            buildConfigField("String", "BASE_URL", "\"https://dev-api.countrylink.example/api/v1/\"")
-            buildConfigField("String", "SOCKET_URL", "\"https://dev-api.countrylink.example\"")
         }
         release {
-            isMinifyEnabled = false
-            buildConfigField("String", "BASE_URL", "\"https://countrylinks.in/api/v1/\"")
-            buildConfigField("String", "SOCKET_URL", "\"https://countrylinks.in\"")
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 
     flavorDimensions += "environment"
     productFlavors {
-        create("development") { dimension = "environment" }
-        create("production") { dimension = "environment" }
+        create("development") {
+            dimension = "environment"
+            buildConfigField("String", "BASE_URL", "\"https://countrylinks.in/api/v1/\"")
+            buildConfigField("String", "SOCKET_URL", "\"https://countrylinks.in\"")
+            buildConfigField("String", "ENVIRONMENT_NAME", "\"development\"")
+        }
+        create("production") {
+            dimension = "environment"
+            buildConfigField("String", "BASE_URL", "\"https://countrylinks.in/api/v1/\"")
+            buildConfigField("String", "SOCKET_URL", "\"https://countrylinks.in\"")
+            buildConfigField("String", "ENVIRONMENT_NAME", "\"production\"")
+        }
     }
 
     buildFeatures {
@@ -62,6 +70,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.hilt.android)
+    implementation(libs.hilt.navigation.compose)
     ksp(libs.hilt.compiler)
     implementation(libs.retrofit)
     implementation(libs.retrofit.kotlinx.serialization)
@@ -81,6 +90,8 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
+    testImplementation(libs.coroutines.test)
+    testImplementation(libs.mockwebserver)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso)
 }
