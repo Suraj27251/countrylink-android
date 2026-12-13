@@ -81,11 +81,11 @@ exercised.
 - B1 - Media sending is broken end-to-end. `/media/upload` stores the file and
   returns the local filename as `media_id`; `messages.py` passes that value as
   the WhatsApp media id and does not upload the file to Meta first.
-- B2 - Realtime was broken at runtime: `websocket/socket_manager.py` used
+- B2 - RESOLVED (deployed and verified). `websocket/socket_manager.py` used
   `request.sid` without importing `request` (NameError in the connect/join/leave
-  handlers, so clients never joined a room or received conversation events).
-  Fixed in backend `f833713` (`from flask import request`); needs deployment,
-  then a live re-test. `cors_allowed_origins="*"` is still too permissive and
+  handlers). Fixed in backend `f833713`; a live authenticated
+  `join_conversation` now returns the `joined` event with the room name.
+  `cors_allowed_origins="*"` is still too permissive and
   `docs/SOCKET_EVENTS.md` still documents `wss://api.countrylinks.in` while the
   app uses `countrylinks.in`.
 - B3 - `toggle-ai` is a silent no-op: the repository updates by phone instead
@@ -131,14 +131,16 @@ temporary `admin` account (SHA-256 password). No customer data was printed.
 | `GET /devices` | PASS - the login-registered device is listed |
 | `GET /notifications`, `/notifications/unread` | PASS (envelope); server still returns empty placeholder data (B6) |
 | Socket.IO polling handshake | PASS at Engine.IO level (`0{"sid":...}`) |
+| Socket.IO connect + `join_conversation` | PASS - namespace ack `40{"sid":...}` and `42["joined",{"conversation_id":...,"room":"conversation_..."}]` after the `f833713` deploy |
 
 Not exercised against production: message send, mark-read, `toggle-ai` (state
 changes; covered by source review and unit tests only), media upload (B1), push.
 
 ## 8. Not verified / remaining
 
-- Realtime end-to-end: requires deploying `f833713`, then joining a room and
-  receiving an event on a real device.
+- Realtime message delivery: connect and room join are verified against
+  production; receiving a live inbound message event on a device has not been
+  observed (needs real customer traffic or a client-initiated send).
 - Media send against production: server-side B1 blocks it.
 - Push delivery: `app/google-services.json` is absent, so FCM is not configured;
   the registering service is implemented and guarded.
