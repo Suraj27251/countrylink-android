@@ -21,6 +21,29 @@ android {
         vectorDrawables.useSupportLibrary = true
     }
 
+    val releaseStoreFile = providers.gradleProperty("COUNTRYLINK_RELEASE_STORE_FILE")
+        .orElse(providers.environmentVariable("COUNTRYLINK_RELEASE_STORE_FILE")).orNull
+    val releaseStorePassword = providers.gradleProperty("COUNTRYLINK_RELEASE_STORE_PASSWORD")
+        .orElse(providers.environmentVariable("COUNTRYLINK_RELEASE_STORE_PASSWORD")).orNull
+    val releaseKeyAlias = providers.gradleProperty("COUNTRYLINK_RELEASE_KEY_ALIAS")
+        .orElse(providers.environmentVariable("COUNTRYLINK_RELEASE_KEY_ALIAS")).orNull
+    val releaseKeyPassword = providers.gradleProperty("COUNTRYLINK_RELEASE_KEY_PASSWORD")
+        .orElse(providers.environmentVariable("COUNTRYLINK_RELEASE_KEY_PASSWORD")).orNull
+    val hasReleaseSigning = listOf(
+        releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword
+    ).all { !it.isNullOrBlank() }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("countryLinkRelease") {
+                storeFile = file(releaseStoreFile!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -29,6 +52,9 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("countryLinkRelease")
+            }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
