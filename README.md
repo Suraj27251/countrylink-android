@@ -32,6 +32,7 @@ The app defines an `environment` flavor dimension with `development` and `produc
 Build the production-connected debug APK (debug-signed and installable for internal testing):
 
 ```bash
+chmod +x gradlew
 ./gradlew testProductionDebugUnitTest
 ./gradlew assembleProductionDebug
 ```
