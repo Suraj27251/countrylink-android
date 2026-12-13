@@ -99,11 +99,20 @@ class ChatRepository @Inject constructor(
 
     suspend fun sendMedia(
         conversationId: Long,
+        whatsappMediaId: String,
         mediaUrl: String,
         type: String,
         caption: String? = null
     ): ApiResult<SendMessageResponse> = apiCall {
-        api.sendMessage(SendMessageRequest(conversationId = conversationId, type = type, text = caption, mediaUrl = mediaUrl))
+        api.sendMessage(
+            SendMessageRequest(
+                conversationId = conversationId,
+                type = type,
+                text = caption,
+                mediaUrl = mediaUrl,
+                mediaId = whatsappMediaId
+            )
+        )
     }
 
     fun joinConversation(conversationId: Long) = realtime.joinConversation(conversationId)
