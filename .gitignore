@@ -1,0 +1,25 @@
+# Gradle and build outputs
+.gradle/
+.kotlin/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+build-release.log
+
+# Local configuration
+local.properties
+.idea/
+*.iml
+
+# Secrets — never commit signing material or Firebase config
+*.jks
+*.keystore
+app/google-services.json
+
+# OS files
+.DS_Store
+Thumbs.db

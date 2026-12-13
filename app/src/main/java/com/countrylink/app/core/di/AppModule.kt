@@ -3,7 +3,9 @@ package com.countrylink.app.core.di
 import android.content.Context
 import androidx.room.Room
 import androidx.work.WorkManager
+import com.countrylink.app.data.local.ConversationDao
 import com.countrylink.app.data.local.CountryLinkDatabase
+import com.countrylink.app.data.local.MessageDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -20,7 +22,13 @@ object AppModule {
         context,
         CountryLinkDatabase::class.java,
         "countrylink.db"
-    ).build()
+    ).fallbackToDestructiveMigration().build()
+
+    @Provides
+    fun provideConversationDao(database: CountryLinkDatabase): ConversationDao = database.conversationDao()
+
+    @Provides
+    fun provideMessageDao(database: CountryLinkDatabase): MessageDao = database.messageDao()
 
     @Provides
     @Singleton

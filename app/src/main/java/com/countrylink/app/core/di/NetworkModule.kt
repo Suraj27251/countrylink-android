@@ -3,6 +3,7 @@ package com.countrylink.app.core.di
 import com.countrylink.app.BuildConfig
 import com.countrylink.app.core.config.EnvironmentConfig
 import com.countrylink.app.core.network.AuthInterceptor
+import com.countrylink.app.core.network.CountryLinkApi
 import com.countrylink.app.core.network.TokenRefreshApi
 import com.countrylink.app.core.network.TokenRefreshInterceptor
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
@@ -22,7 +23,12 @@ import javax.inject.Singleton
 object NetworkModule {
     @Provides
     @Singleton
-    fun provideJson(): Json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+    fun provideJson(): Json = Json {
+        ignoreUnknownKeys = true
+        explicitNulls = false
+        isLenient = true
+        coerceInputValues = true
+    }
 
     @Provides
     @Singleton
@@ -41,7 +47,8 @@ object NetworkModule {
         .addInterceptor(authInterceptor)
         .addInterceptor(tokenRefreshInterceptor)
         .addInterceptor(HttpLoggingInterceptor().apply {
-            level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.BASIC
+            // Never BODY-log authenticated traffic: it would leak bearer tokens.
+            level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BASIC else HttpLoggingInterceptor.Level.NONE
         })
         .build()
 
@@ -52,4 +59,8 @@ object NetworkModule {
         .client(okHttpClient)
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
+
+    @Provides
+    @Singleton
+    fun provideCountryLinkApi(retrofit: Retrofit): CountryLinkApi = retrofit.create(CountryLinkApi::class.java)
 }
