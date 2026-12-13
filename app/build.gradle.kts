@@ -29,8 +29,8 @@ android {
         }
         release {
             isMinifyEnabled = false
-            buildConfigField("String", "BASE_URL", "\"https://api.countrylink.example/api/v1/\"")
-            buildConfigField("String", "SOCKET_URL", "\"https://api.countrylink.example\"")
+            buildConfigField("String", "BASE_URL", "\"https://countrylinks.in/api/v1/\"")
+            buildConfigField("String", "SOCKET_URL", "\"https://countrylinks.in\"")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
