@@ -90,7 +90,8 @@ data class SendMessageRequest(
     @SerialName("conversation_id") val conversationId: Long,
     val type: String = "text",
     val text: String? = null,
-    @SerialName("media_url") val mediaUrl: String? = null
+    @SerialName("media_url") val mediaUrl: String? = null,
+    @SerialName("media_id") val mediaId: String? = null
 )
 
 @Serializable
@@ -127,6 +128,7 @@ data class UnreadResponse(@SerialName("unread_count") val unreadCount: Int = 0)
 data class MediaUploadResponse(
     @SerialName("media_id") val mediaId: String,
     @SerialName("media_url") val mediaUrl: String,
+    @SerialName("whatsapp_media_id") val whatsappMediaId: String? = null,
     @SerialName("mime_type") val mimeType: String? = null,
     val size: Long? = null,
     val filename: String? = null,

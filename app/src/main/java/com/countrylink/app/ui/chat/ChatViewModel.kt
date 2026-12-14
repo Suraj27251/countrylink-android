@@ -136,8 +136,23 @@ class ChatViewModel @Inject constructor(
             _state.update { it.copy(uploading = true, error = null) }
             when (val uploaded = mediaRepository.upload(uri)) {
                 is ApiResult.Success -> {
+                    val whatsappMediaId = uploaded.data.whatsappMediaId
+                    if (whatsappMediaId.isNullOrBlank()) {
+                        _state.update {
+                            it.copy(
+                                uploading = false,
+                                error = "The server did not return a WhatsApp media ID. Please try again."
+                            )
+                        }
+                        return@launch
+                    }
                     val type = mimeToType(uploaded.data.mimeType)
-                    when (val sent = repository.sendMedia(conversationId, uploaded.data.mediaUrl, type)) {
+                    when (val sent = repository.sendMedia(
+                        conversationId,
+                        whatsappMediaId,
+                        uploaded.data.mediaUrl,
+                        type
+                    )) {
                         is ApiResult.Success -> {
                             _state.update { it.copy(uploading = false) }
                             refreshMessages()
