@@ -104,7 +104,8 @@ fun ChatScreen(
                         Text("AI", style = MaterialTheme.typography.labelMedium)
                         Switch(
                             checked = state.aiEnabled == true && state.humanTakeover != true,
-                            onCheckedChange = viewModel::setAiEnabled
+                            onCheckedChange = viewModel::setAiEnabled,
+                            enabled = !state.toggling
                         )
                     }
                 }

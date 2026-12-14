@@ -52,6 +52,7 @@ class ConversationListViewModel @Inject constructor(
     private var searchJob: Job? = null
     private var refreshJob: Job? = null
     private var inFlight = false
+    private var skipFirstResume = true
 
     init {
         viewModelScope.launch {
@@ -90,6 +91,18 @@ class ConversationListViewModel @Inject constructor(
     }
 
     fun refresh() = load(reset = true)
+
+    /**
+     * Called when the list screen is shown again, for example after leaving a chat where a
+     * message was sent. It reloads so the inbox shows the new last message and order.
+     */
+    fun onScreenResumed() {
+        if (skipFirstResume) {
+            skipFirstResume = false
+            return
+        }
+        load(reset = true)
+    }
 
     fun loadMore() {
         val snapshot = _state.value

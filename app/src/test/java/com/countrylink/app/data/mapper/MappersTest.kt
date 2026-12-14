@@ -54,6 +54,21 @@ class MappersTest {
     }
 
     @Test
+    fun `message without a row id still maps with a stable key`() {
+        val dto = MessageDto(
+            whatsappMessageId = "wamid.HBgM",
+            messageText = "hi",
+            createdAt = "2026-12-13 10:00:00"
+        )
+        val first = dto.toDomain(conversationId = 9)
+        val second = dto.toDomain(conversationId = 9)
+
+        assertTrue(first.id > 0)
+        assertEquals(first.id, second.id)
+        assertEquals("hi", first.text)
+    }
+
+    @Test
     fun `message sender types map to domain`() {
         assertEquals(SenderType.CUSTOMER, MessageDto(id = 1, senderType = "customer").toDomain(1).senderType)
         assertEquals(SenderType.AI, MessageDto(id = 2, senderType = "ai").toDomain(1).senderType)

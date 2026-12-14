@@ -42,6 +42,7 @@ class ChatViewModel @Inject constructor(
         val error: String? = null,
         val aiEnabled: Boolean? = null,
         val humanTakeover: Boolean? = null,
+        val toggling: Boolean = false,
         val connected: Boolean = false
     )
 
@@ -88,7 +89,7 @@ class ChatViewModel @Inject constructor(
     fun refreshMessages() {
         viewModelScope.launch {
             _state.update { it.copy(loading = true) }
-            when (val result = repository.loadMessages(conversationId)) {
+            when (val result = repository.syncMessages(conversationId)) {
                 is ApiResult.Success -> _state.update { it.copy(loading = false, error = null) }
                 is ApiResult.Error -> {
                     handleError(result.throwable)
@@ -118,14 +119,30 @@ class ChatViewModel @Inject constructor(
     }
 
     fun setAiEnabled(enabled: Boolean) {
-        if (_state.value.loading) return
+        if (_state.value.toggling) return
+        val requestedTakeover = !enabled
         viewModelScope.launch {
-            _state.update { it.copy(error = null) }
-            when (val result = repository.toggleAi(conversationId, humanTakeover = !enabled)) {
-                is ApiResult.Success -> _state.update {
-                    it.copy(humanTakeover = result.data, aiEnabled = !result.data)
+            _state.update { it.copy(toggling = true, error = null) }
+            when (val result = repository.toggleAi(conversationId, humanTakeover = requestedTakeover)) {
+                is ApiResult.Success -> {
+                    val applied = result.data
+                    _state.update {
+                        it.copy(toggling = false, humanTakeover = applied, aiEnabled = !applied)
+                    }
+                    if (applied == requestedTakeover) {
+                        // Re-read the conversation so the switch shows the stored value.
+                        loadConversationMeta()
+                    } else {
+                        _state.update {
+                            it.copy(error = "The server did not change the AI setting for this conversation.")
+                        }
+                        loadConversationMeta()
+                    }
                 }
-                is ApiResult.Error -> handleError(result.throwable)
+                is ApiResult.Error -> {
+                    _state.update { it.copy(toggling = false) }
+                    handleError(result.throwable)
+                }
             }
         }
     }

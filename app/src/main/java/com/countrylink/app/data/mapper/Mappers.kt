@@ -35,7 +35,7 @@ fun ConversationDto.toDomain(): Conversation = Conversation(
 fun MessageDto.toDomain(conversationId: Long): Message {
     val text = messageText ?: textAlt ?: ""
     return Message(
-        id = id,
+        id = stableId(conversationId, text),
         conversationId = conversationId,
         whatsappMessageId = whatsappMessageId,
         senderType = SenderType.fromRaw(senderType),
@@ -46,6 +46,17 @@ fun MessageDto.toDomain(conversationId: Long): Message {
         status = status,
         createdAt = TimeParser.parseToEpochMillis(createdAt) ?: 0L
     )
+}
+
+/**
+ * Room keys messages by a Long, but a row may arrive without an id (or with a string one).
+ * Fall back to a value derived from the WhatsApp id, or from the content, so one odd row
+ * cannot make the whole page fail to decode or collide with other rows.
+ */
+private fun MessageDto.stableId(conversationId: Long, text: String): Long {
+    id?.let { return it }
+    val seed = whatsappMessageId ?: messageIdAlt ?: "$conversationId|$createdAt|$text"
+    return seed.hashCode().toLong() and 0x7FFFFFFFL
 }
 
 fun Conversation.toEntity(): ConversationEntity = ConversationEntity(

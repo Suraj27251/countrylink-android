@@ -71,14 +71,38 @@ class ChatRepository @Inject constructor(
             }
             .map { it.toDomain() }
 
-    suspend fun loadMessages(conversationId: Long, page: Int = 1, limit: Int = 50): ApiResult<List<Message>> =
-        apiCall { api.messages(conversationId = conversationId, page = page, limit = limit) }
-            .also { result ->
-                if (result is ApiResult.Success) {
-                    messageDao.upsertAll(result.data.items.map { it.toDomain(conversationId).toEntity() })
+    /**
+     * Loads the whole history of a conversation into Room, page by page, until the server
+     * returns a short page.
+     *
+     * The server's page order is not documented and page 1 may hold the oldest rows, so
+     * the client never assumes that page 1 is the newest. Reading every page means a sent
+     * or incoming message cannot hide behind an older page, and the chat shows the full
+     * history instead of only the first 50 rows. A failure keeps what was already loaded.
+     */
+    suspend fun syncMessages(
+        conversationId: Long,
+        pageSize: Int = 50,
+        maxPages: Int = 20
+    ): ApiResult<Int> {
+        var page = 1
+        var total = 0
+        while (page <= maxPages) {
+            when (val result = apiCall { api.messages(conversationId = conversationId, page = page, limit = pageSize) }) {
+                is ApiResult.Success -> {
+                    val items = result.data.items
+                    if (items.isNotEmpty()) {
+                        messageDao.upsertAll(items.map { it.toDomain(conversationId).toEntity() })
+                    }
+                    total += items.size
+                    if (items.size < pageSize) return ApiResult.Success(total)
+                    page += 1
                 }
+                is ApiResult.Error -> return if (total > 0) ApiResult.Success(total) else result
             }
-            .map { response -> response.items.map { it.toDomain(conversationId) }.sortedBy { it.createdAt } }
+        }
+        return ApiResult.Success(total)
+    }
 
     suspend fun markRead(conversationId: Long): ApiResult<Unit> = try {
         action { api.markConversationRead(conversationId) }

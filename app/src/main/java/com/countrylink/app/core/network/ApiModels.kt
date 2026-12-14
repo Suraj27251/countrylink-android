@@ -70,7 +70,9 @@ data class MessageListResponse(
 
 @Serializable
 data class MessageDto(
-    val id: Long,
+    // Some backend branches omit the row id or expose it as message_id, so it is optional.
+    val id: Long? = null,
+    @SerialName("message_id") val messageIdAlt: String? = null,
     @SerialName("whatsapp_message_id") val whatsappMessageId: String? = null,
     @SerialName("sender_type") val senderType: String = "customer",
     val phone: String? = null,
