@@ -1,10 +1,14 @@
 package com.countrylink.app.core.logging
 
+import kotlinx.serialization.Serializable
+
 /** One client log line waiting for upload. */
+@Serializable
 data class ClientLogEntry(
     val level: String,
     val tag: String,
-    val message: String
+    val message: String,
+    val queuedAt: Long = System.currentTimeMillis()
 )
 
 /**
@@ -44,9 +48,25 @@ class ClientLogQueue(
     @Synchronized
     fun size(): Int = entries.size
 
+    @Synchronized
+    fun snapshot(): List<ClientLogEntry> = entries.toList()
+
+    /** Merges entries read back from disk in front of what is already queued. */
+    @Synchronized
+    fun restore(saved: List<ClientLogEntry>) {
+        if (saved.isEmpty()) return
+        val merged = (saved + entries).takeLast(maxSize)
+        entries.clear()
+        entries.addAll(merged)
+    }
+
     /** True while the breaker is open, so no upload should be attempted. */
     @Synchronized
     fun isBlocked(): Boolean = clock() < blockedUntil
+
+    /** Milliseconds left on the breaker, or 0 when it is closed. */
+    @Synchronized
+    fun blockedRemainingMillis(): Long = (blockedUntil - clock()).coerceAtLeast(0L)
 
     @Synchronized
     fun onSuccess() {

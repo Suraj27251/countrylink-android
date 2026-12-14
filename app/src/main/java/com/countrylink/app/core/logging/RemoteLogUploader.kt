@@ -26,7 +26,7 @@ class RemoteLogUploader @Inject constructor(
         if (!tokens.hasSession.first()) {
             SendOutcome.SKIPPED
         } else {
-            val device = runCatching { tokens.deviceId() }.getOrNull()
+            val device = runCatching { tokens.deviceId() }.getOrNull()?.take(MAX_DEVICE_CHARS)
             val response = api.uploadClientLog(
                 ClientLogRequest(
                     level = entry.level,
@@ -41,5 +41,9 @@ class RemoteLogUploader @Inject constructor(
         throw cancellation
     } catch (ignored: Throwable) {
         SendOutcome.FAILED
+    }
+
+    private companion object {
+        const val MAX_DEVICE_CHARS = 128
     }
 }
