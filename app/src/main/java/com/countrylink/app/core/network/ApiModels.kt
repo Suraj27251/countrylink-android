@@ -154,6 +154,14 @@ data class DeviceRegisterResponse(
 )
 
 @Serializable
+data class ClientLogRequest(
+    val level: String,
+    val tag: String,
+    val message: String,
+    val device: String? = null
+)
+
+@Serializable
 data class TokenPair(
     @SerialName("access_token") val accessToken: String,
     @SerialName("refresh_token") val refreshToken: String,

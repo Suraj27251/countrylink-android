@@ -2,6 +2,7 @@ package com.countrylink.app.core.network
 
 import kotlinx.serialization.json.JsonObject
 import okhttp3.MultipartBody
+import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Multipart
@@ -68,4 +69,11 @@ interface CountryLinkApi {
 
     @POST("devices/register")
     suspend fun registerDevice(@Body request: DeviceRegisterRequest): ApiEnvelope<DeviceRegisterResponse>
+
+    /**
+     * Client log ingest. Returns the raw response so a missing endpoint (404) or a
+     * server error is a plain value instead of an exception; the body is ignored.
+     */
+    @POST("logs/client")
+    suspend fun uploadClientLog(@Body request: ClientLogRequest): Response<Unit>
 }
